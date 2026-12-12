@@ -22,6 +22,5 @@ data/predictions.db
 data/processed/images/
 data/processed/*/images/
 
-# Frontend build artifacts & dependencies
+# Frontend build dependencies (keep frontend/dist for Hugging Face Gradio Space)
 frontend/node_modules/
-frontend/dist/

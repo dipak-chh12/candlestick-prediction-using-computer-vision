@@ -3,8 +3,9 @@ title: Candlestick Prediction Project
 emoji: 📈
 colorFrom: green
 colorTo: slate
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: "6.33.0"
+app_file: hf_app.py
 ---
 
 # Candlestick Prediction Using Computer Vision
