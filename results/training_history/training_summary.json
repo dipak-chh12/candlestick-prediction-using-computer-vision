@@ -1,0 +1,45 @@
+{
+  "train_samples": 11839,
+  "val_samples": 2385,
+  "train_class_counts": {
+    "DOWN": 4253,
+    "NEUTRAL": 3753,
+    "UP": 3833
+  },
+  "val_class_counts": {
+    "DOWN": 812,
+    "NEUTRAL": 779,
+    "UP": 794
+  },
+  "class_weights": {
+    "DOWN": 0.9278940558433533,
+    "NEUTRAL": 1.0515143871307373,
+    "UP": 1.029567837715149
+  },
+  "models": {
+    "vit": {
+      "model_name": "vit",
+      "device_used": "mps",
+      "epochs_completed": 20,
+      "best_epoch": 15,
+      "best_val_loss": 1.097982555715293,
+      "best_val_accuracy": 0.3329140461215933,
+      "best_val_macro_f1": 0.16650938450246408,
+      "total_seconds": 680.0664939880371,
+      "checkpoint_path": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/models/vit_model.pth",
+      "history_csv_path": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/training_history/vit_history.csv"
+    },
+    "cnn": {
+      "model_name": "cnn",
+      "device_used": "mps",
+      "epochs_completed": 9,
+      "best_epoch": 4,
+      "best_val_loss": 1.0980008479184324,
+      "best_val_accuracy": 0.3266247379454927,
+      "best_val_macro_f1": 0.16413822166034556,
+      "total_seconds": 936.8314938545227,
+      "checkpoint_path": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/models/cnn_model.pth",
+      "history_csv_path": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/training_history/cnn_history.csv"
+    }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "dataset": {
+    "total_samples": 16625,
+    "train_samples": 11839,
+    "val_samples": 2385,
+    "test_samples": 2401,
+    "train_class_distribution": {
+      "DOWN": 4253,
+      "UP": 3833,
+      "NEUTRAL": 3753
+    },
+    "val_class_distribution": {
+      "DOWN": 812,
+      "UP": 794,
+      "NEUTRAL": 779
+    },
+    "test_class_distribution": {
+      "DOWN": 851,
+      "UP": 797,
+      "NEUTRAL": 753
+    }
+  },
+  "majority_baseline": {
+    "majority_class_from_train": "DOWN",
+    "metrics": {
+      "accuracy": 0.35443565181174513,
+      "balanced_accuracy": 0.3333333333333333,
+      "macro_precision": 0.1181452172705817,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.17445674456744567,
+      "confusion_matrix": [
+        [
+          851,
+          0,
+          0
+        ],
+        [
+          753,
+          0,
+          0
+        ],
+        [
+          797,
+          0,
+          0
+        ]
+      ],
+      "per_class": {
+        "DOWN": {
+          "precision": 0.35443565181174513,
+          "recall": 1.0,
+          "f1_score": 0.523370233702337,
+          "support": 851
+        },
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 753
+        },
+        "UP": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 797
+        }
+      },
+      "per_stock": {
+        "RELIANCE": {
+          "samples": 600,
+          "accuracy": 0.3933333333333333,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.18819776714513556
+        },
+        "TCS": {
+          "samples": 601,
+          "accuracy": 0.3627287853577371,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17745217745217745
+        },
+        "INFY": {
+          "samples": 600,
+          "accuracy": 0.31833333333333336,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.16097766540244415
+        },
+        "HDFCBANK": {
+          "samples": 600,
+          "accuracy": 0.3433333333333333,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17038875103391235
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.3544    1.0000    0.5234       851\n     NEUTRAL     0.0000    0.0000    0.0000       753\n          UP     0.0000    0.0000    0.0000       797\n\n    accuracy                         0.3544      2401\n   macro avg     0.1181    0.3333    0.1745      2401\nweighted avg     0.1256    0.3544    0.1855      2401\n"
+    }
+  },
+  "vit": {
+    "checkpoint": {
+      "best_epoch": 15,
+      "best_val_loss": 1.097982555715293,
+      "best_val_accuracy": 0.3329140461215933,
+      "model_config": {
+        "image_size": 224,
+        "in_channels": 3,
+        "patch_size": 16,
+        "num_classes": 3,
+        "embed_dim": 128,
+        "num_blocks": 4,
+        "num_heads": 4,
+        "mlp_dim": 256,
+        "dropout": 0.1
+      }
+    },
+    "test_metrics": {
+      "accuracy": 0.331945022907122,
+      "balanced_accuracy": 0.3333333333333333,
+      "macro_precision": 0.11064834096904068,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16614550760892224,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          851
+        ],
+        [
+          0,
+          0,
+          753
+        ],
+        [
+          0,
+          0,
+          797
+        ]
+      ],
+      "per_class": {
+        "DOWN": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 851
+        },
+        "NEUTRAL": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 753
+        },
+        "UP": {
+          "precision": 0.331945022907122,
+          "recall": 1.0,
+          "f1_score": 0.4984365228267667,
+          "support": 797
+        }
+      },
+      "per_stock": {
+        "RELIANCE": {
+          "samples": 600,
+          "accuracy": 0.2966666666666667,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1525278491859469
+        },
+        "TCS": {
+          "samples": 601,
+          "accuracy": 0.32945091514143093,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.16520650813516896
+        },
+        "INFY": {
+          "samples": 600,
+          "accuracy": 0.3616666666666667,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17707058343533252
+        },
+        "HDFCBANK": {
+          "samples": 600,
+          "accuracy": 0.34,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1691542288557214
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.0000    0.0000    0.0000       851\n     NEUTRAL     0.0000    0.0000    0.0000       753\n          UP     0.3319    1.0000    0.4984       797\n\n    accuracy                         0.3319      2401\n   macro avg     0.1106    0.3333    0.1661      2401\nweighted avg     0.1102    0.3319    0.1655      2401\n"
+    }
+  },
+  "cnn": {
+    "checkpoint": {
+      "best_epoch": 4,
+      "best_val_loss": 1.0980008479184324,
+      "best_val_accuracy": 0.3266247379454927,
+      "model_config": {
+        "image_size": 224,
+        "in_channels": 3,
+        "num_classes": 3,
+        "conv_channels": [
+          32,
+          64,
+          128,
+          128
+        ],
+        "fc_dim": 64,
+        "dropout": 0.3
+      }
+    },
+    "test_metrics": {
+      "accuracy": 0.31361932528113284,
+      "balanced_accuracy": 0.3333333333333333,
+      "macro_precision": 0.10453977509371094,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.15916296766011415,
+      "confusion_matrix": [
+        [
+          0,
+          851,
+          0
+        ],
+        [
+          0,
+          753,
+          0
+        ],
+        [
+          0,
+          797,
+          0
+        ]
+      ],
+      "per_class": {
+        "DOWN": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 851
+        },
+        "NEUTRAL": {
+          "precision": 0.31361932528113284,
+          "recall": 1.0,
+          "f1_score": 0.4774889029803424,
+          "support": 753
+        },
+        "UP": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1_score": 0.0,
+          "support": 797
+        }
+      },
+      "per_stock": {
+        "RELIANCE": {
+          "samples": 600,
+          "accuracy": 0.31,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.15776081424936386
+        },
+        "TCS": {
+          "samples": 601,
+          "accuracy": 0.30782029950083195,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.15691263782866835
+        },
+        "INFY": {
+          "samples": 600,
+          "accuracy": 0.32,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.16161616161616163
+        },
+        "HDFCBANK": {
+          "samples": 600,
+          "accuracy": 0.31666666666666665,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.16033755274261605
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.0000    0.0000    0.0000       851\n     NEUTRAL     0.3136    1.0000    0.4775       753\n          UP     0.0000    0.0000    0.0000       797\n\n    accuracy                         0.3136      2401\n   macro avg     0.1045    0.3333    0.1592      2401\nweighted avg     0.0984    0.3136    0.1497      2401\n"
+    }
+  },
+  "artifacts": {
+    "vit_confusion_matrix": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/confusion_matrices/vit_confusion_matrix.png",
+    "cnn_confusion_matrix": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/confusion_matrices/cnn_confusion_matrix.png",
+    "loss_curves": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/training_history/loss_curves.png",
+    "accuracy_curves": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/training_history/accuracy_curves.png",
+    "model_comparison": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/model_comparison.png",
+    "sample_predictions_csv": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/sample_predictions.csv",
+    "sample_predictions_grid": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/sample_predictions_grid.png"
+  }
+}
