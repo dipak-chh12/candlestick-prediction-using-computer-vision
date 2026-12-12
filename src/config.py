@@ -150,8 +150,12 @@ DEFAULT_CNN_CONFIG = CNNConfig()
 
 def get_device(prefer_mps: bool = True, prefer_cuda: bool = True) -> torch.device:
     """Select CUDA GPU or Apple Silicon MPS when available, otherwise CPU."""
-    if os.getenv("SPACES_ZERO_GPU") == "true":
-        prefer_cuda = False
+    if (
+        os.getenv("CANDLESTICK_FORCE_CPU") == "1"
+        or os.getenv("SPACES_ZERO_GPU")
+        or os.getenv("SPACE_ID")
+    ):
+        return torch.device("cpu")
     if prefer_cuda and torch.cuda.is_available():
         return torch.device("cuda")
     if prefer_mps and torch.backends.mps.is_available():

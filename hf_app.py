@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
+os.environ["CANDLESTICK_FORCE_CPU"] = "1"
 
 try:
     import spaces  # Must be imported before torch on Hugging Face ZeroGPU Spaces
