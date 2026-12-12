@@ -2,7 +2,7 @@
 title: Candlestick Prediction Project
 emoji: 📈
 colorFrom: green
-colorTo: slate
+colorTo: gray
 sdk: gradio
 sdk_version: "6.33.0"
 app_file: hf_app.py
