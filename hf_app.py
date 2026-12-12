@@ -1,4 +1,4 @@
-"""Hugging Face Spaces (Gradio SDK) entrypoint serving the FastAPI + React UI."""
+"""Hugging Face Spaces (Gradio / ZeroGPU SDK) entrypoint serving FastAPI + React UI."""
 
 from __future__ import annotations
 
@@ -6,32 +6,66 @@ import os
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
-import gradio as gr
-import uvicorn
+try:
+    import spaces  # Must be imported before torch on Hugging Face ZeroGPU Spaces
+except ImportError:
+    spaces = None
 
-from api import app as fastapi_app
+import gradio as gr
+from fastapi.responses import FileResponse
+from gradio.routes import App
+
+from api import _FRONTEND_DIST, app as fastapi_app
+
+
+def _zero_gpu_status() -> str:
+    return "Candlestick CV Inference Ready"
+
+
+if spaces is not None:
+    _zero_gpu_status = spaces.GPU(_zero_gpu_status)
 
 with gr.Blocks(title="Candlestick Prediction Using Computer Vision") as demo:
     gr.Markdown(
         "# Candlestick Prediction Using Computer Vision\n"
-        "The full interactive React + FastAPI interface is served at `/`."
+        "Interactive React + FastAPI CV dashboard."
     )
+    status_btn = gr.Button("Check Accelerator Status")
+    status_out = gr.Textbox(label="Status")
+    status_btn.click(fn=_zero_gpu_status, inputs=None, outputs=status_out)
 
-# Keep /{full_path:path} SPA catch-all last so /gradio routes cleanly too
+# Build Gradio's FastAPI App, then keep our API, static assets, and "/" React UI first
+# while keeping the catch-all SPA fallback at the very end so Gradio routes stay reachable.
+g_app = App.create_app(demo)
+
 catch_all_routes = [
     r for r in fastapi_app.router.routes if getattr(r, "path", None) == "/{full_path:path}"
 ]
-for route in catch_all_routes:
-    fastapi_app.router.routes.remove(route)
+api_and_asset_routes = [
+    r for r in fastapi_app.router.routes if getattr(r, "path", None) != "/{full_path:path}"
+]
+gradio_routes_without_root = [
+    r for r in g_app.router.routes if getattr(r, "path", None) != "/"
+]
 
-app = gr.mount_gradio_app(fastapi_app, demo, path="/gradio")
-for route in catch_all_routes:
-    app.router.routes.append(route)
+g_app.router.routes = api_and_asset_routes + gradio_routes_without_root + catch_all_routes
+
+if _FRONTEND_DIST.exists():
+    @g_app.get("/", include_in_schema=False)
+    def _serve_root():
+        return FileResponse(_FRONTEND_DIST / "index.html")
+
+    root_route = g_app.router.routes.pop()
+    g_app.router.routes.insert(0, root_route)
+
+app = g_app
 
 if __name__ == "__main__":
-    uvicorn.run(
-        app,
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", "7860")),
-        reload=False,
+    print("[hf_app] Launching via Gradio App server...", flush=True)
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=None,
+        ssr_mode=False,
+        _app=g_app,
+        quiet=False,
     )

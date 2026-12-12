@@ -7,6 +7,7 @@ random seed utilities, and automatic Apple Silicon MPS / CPU device selection.
 
 from __future__ import annotations
 
+import os
 import random
 from dataclasses import dataclass
 from datetime import time
@@ -149,6 +150,8 @@ DEFAULT_CNN_CONFIG = CNNConfig()
 
 def get_device(prefer_mps: bool = True, prefer_cuda: bool = True) -> torch.device:
     """Select CUDA GPU or Apple Silicon MPS when available, otherwise CPU."""
+    if os.getenv("SPACES_ZERO_GPU") == "true":
+        prefer_cuda = False
     if prefer_cuda and torch.cuda.is_available():
         return torch.device("cuda")
     if prefer_mps and torch.backends.mps.is_available():
