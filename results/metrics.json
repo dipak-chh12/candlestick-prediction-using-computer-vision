@@ -1,104 +1,533 @@
 {
+  "interval": "1h",
   "dataset": {
-    "total_samples": 16625,
-    "train_samples": 11839,
-    "val_samples": 2385,
-    "test_samples": 2401,
+    "total_samples": 24365,
+    "train_samples": 17391,
+    "val_samples": 3500,
+    "test_samples": 3474,
     "train_class_distribution": {
-      "DOWN": 4253,
-      "UP": 3833,
-      "NEUTRAL": 3753
+      "NEUTRAL": 6602,
+      "UP": 5462,
+      "DOWN": 5327
     },
     "val_class_distribution": {
-      "DOWN": 812,
-      "UP": 794,
-      "NEUTRAL": 779
+      "NEUTRAL": 1271,
+      "DOWN": 1185,
+      "UP": 1044
     },
     "test_class_distribution": {
-      "DOWN": 851,
-      "UP": 797,
-      "NEUTRAL": 753
+      "DOWN": 1224,
+      "UP": 1137,
+      "NEUTRAL": 1113
     }
   },
   "majority_baseline": {
-    "majority_class_from_train": "DOWN",
+    "majority_class_from_train": "NEUTRAL",
     "metrics": {
-      "accuracy": 0.35443565181174513,
+      "accuracy": 0.32037996545768566,
       "balanced_accuracy": 0.3333333333333333,
-      "macro_precision": 0.1181452172705817,
+      "macro_precision": 0.10679332181922856,
       "macro_recall": 0.3333333333333333,
-      "macro_f1": 0.17445674456744567,
+      "macro_f1": 0.16176149989099628,
+      "directional_accuracy_up_down": 0.0,
+      "directional_signal_count": 0,
+      "top25_confidence_accuracy": null,
       "confusion_matrix": [
         [
-          851,
           0,
+          1224,
           0
         ],
         [
-          753,
           0,
+          1113,
           0
         ],
         [
-          797,
           0,
+          1137,
           0
         ]
       ],
       "per_class": {
         "DOWN": {
-          "precision": 0.35443565181174513,
-          "recall": 1.0,
-          "f1_score": 0.523370233702337,
-          "support": 851
-        },
-        "NEUTRAL": {
           "precision": 0.0,
           "recall": 0.0,
           "f1_score": 0.0,
-          "support": 753
+          "support": 1224
+        },
+        "NEUTRAL": {
+          "precision": 0.32037996545768566,
+          "recall": 1.0,
+          "f1_score": 0.48528449967298887,
+          "support": 1113
         },
         "UP": {
           "precision": 0.0,
           "recall": 0.0,
           "f1_score": 0.0,
-          "support": 797
+          "support": 1137
         }
       },
       "per_stock": {
-        "RELIANCE": {
-          "samples": 600,
-          "accuracy": 0.3933333333333333,
+        "AXISBANK": {
+          "samples": 348,
+          "accuracy": 0.35344827586206895,
           "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.18819776714513556
+          "macro_f1": 0.1740976645435244
         },
-        "TCS": {
-          "samples": 601,
-          "accuracy": 0.3627287853577371,
+        "BHARTIARTL": {
+          "samples": 346,
+          "accuracy": 0.30057803468208094,
           "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.17745217745217745
-        },
-        "INFY": {
-          "samples": 600,
-          "accuracy": 0.31833333333333336,
-          "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.16097766540244415
+          "macro_f1": 0.15407407407407406
         },
         "HDFCBANK": {
-          "samples": 600,
-          "accuracy": 0.3433333333333333,
+          "samples": 350,
+          "accuracy": 0.29714285714285715,
           "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.17038875103391235
+          "macro_f1": 0.1527165932452276
+        },
+        "ICICIBANK": {
+          "samples": 344,
+          "accuracy": 0.313953488372093,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1592920353982301
+        },
+        "INFY": {
+          "samples": 347,
+          "accuracy": 0.34870317002881845,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17236467236467237
+        },
+        "ITC": {
+          "samples": 350,
+          "accuracy": 0.30857142857142855,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1572052401746725
+        },
+        "LT": {
+          "samples": 346,
+          "accuracy": 0.2947976878612717,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.15178571428571427
+        },
+        "RELIANCE": {
+          "samples": 349,
+          "accuracy": 0.31805157593123207,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1608695652173913
+        },
+        "SBIN": {
+          "samples": 349,
+          "accuracy": 0.29512893982808025,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.15191740412979352
+        },
+        "TCS": {
+          "samples": 345,
+          "accuracy": 0.3739130434782609,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.18143459915611815
         }
       },
-      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.3544    1.0000    0.5234       851\n     NEUTRAL     0.0000    0.0000    0.0000       753\n          UP     0.0000    0.0000    0.0000       797\n\n    accuracy                         0.3544      2401\n   macro avg     0.1181    0.3333    0.1745      2401\nweighted avg     0.1256    0.3544    0.1855      2401\n"
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.0000    0.0000    0.0000      1224\n     NEUTRAL     0.3204    1.0000    0.4853      1113\n          UP     0.0000    0.0000    0.0000      1137\n\n    accuracy                         0.3204      3474\n   macro avg     0.1068    0.3333    0.1618      3474\nweighted avg     0.1026    0.3204    0.1555      3474\n"
+    }
+  },
+  "xgboost_ta_baseline": {
+    "test_metrics": {
+      "accuracy": 0.3534830166954519,
+      "balanced_accuracy": 0.3612817274733527,
+      "macro_precision": 0.3593005191090779,
+      "macro_recall": 0.3612817274733527,
+      "macro_f1": 0.31476133232299786,
+      "directional_accuracy_up_down": 0.4842105263157895,
+      "directional_signal_count": 1154,
+      "top25_confidence_accuracy": 0.36478711162255467,
+      "confusion_matrix": [
+        [
+          186,
+          754,
+          284
+        ],
+        [
+          133,
+          814,
+          166
+        ],
+        [
+          157,
+          752,
+          228
+        ]
+      ],
+      "per_class": {
+        "DOWN": {
+          "precision": 0.3907563025210084,
+          "recall": 0.15196078431372548,
+          "f1_score": 0.2188235294117647,
+          "support": 1224
+        },
+        "NEUTRAL": {
+          "precision": 0.35086206896551725,
+          "recall": 0.7313566936208445,
+          "f1_score": 0.47422079813574136,
+          "support": 1113
+        },
+        "UP": {
+          "precision": 0.336283185840708,
+          "recall": 0.20052770448548812,
+          "f1_score": 0.2512396694214876,
+          "support": 1137
+        }
+      },
+      "per_stock": {
+        "AXISBANK": {
+          "samples": 348,
+          "accuracy": 0.3793103448275862,
+          "balanced_accuracy": 0.36894007828967174,
+          "macro_f1": 0.32204553485789283
+        },
+        "BHARTIARTL": {
+          "samples": 346,
+          "accuracy": 0.32947976878612717,
+          "balanced_accuracy": 0.3473838843904633,
+          "macro_f1": 0.29476203817978175
+        },
+        "HDFCBANK": {
+          "samples": 350,
+          "accuracy": 0.3314285714285714,
+          "balanced_accuracy": 0.34761917557679084,
+          "macro_f1": 0.31692022425651134
+        },
+        "ICICIBANK": {
+          "samples": 344,
+          "accuracy": 0.35755813953488375,
+          "balanced_accuracy": 0.3678054491272882,
+          "macro_f1": 0.32728610301541766
+        },
+        "INFY": {
+          "samples": 347,
+          "accuracy": 0.3688760806916426,
+          "balanced_accuracy": 0.3582651875919905,
+          "macro_f1": 0.2908403105696864
+        },
+        "ITC": {
+          "samples": 350,
+          "accuracy": 0.36,
+          "balanced_accuracy": 0.3741198616198616,
+          "macro_f1": 0.33046672895764656
+        },
+        "LT": {
+          "samples": 346,
+          "accuracy": 0.34104046242774566,
+          "balanced_accuracy": 0.3588767044173991,
+          "macro_f1": 0.316905024901653
+        },
+        "RELIANCE": {
+          "samples": 349,
+          "accuracy": 0.3438395415472779,
+          "balanced_accuracy": 0.3491792544424123,
+          "macro_f1": 0.3029369223782104
+        },
+        "SBIN": {
+          "samples": 349,
+          "accuracy": 0.30945558739255014,
+          "balanced_accuracy": 0.327641237064001,
+          "macro_f1": 0.2839876113046845
+        },
+        "TCS": {
+          "samples": 345,
+          "accuracy": 0.4144927536231884,
+          "balanced_accuracy": 0.38701771603398943,
+          "macro_f1": 0.3319050691521234
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.3908    0.1520    0.2188      1224\n     NEUTRAL     0.3509    0.7314    0.4742      1113\n          UP     0.3363    0.2005    0.2512      1137\n\n    accuracy                         0.3535      3474\n   macro avg     0.3593    0.3613    0.3148      3474\nweighted avg     0.3601    0.3535    0.3113      3474\n"
+    },
+    "walk_forward_folds": [
+      {
+        "fold": 1,
+        "train_n": 9746,
+        "test_n": 3654,
+        "accuracy": 0.38752052545155996,
+        "macro_f1": 0.34464819164516003
+      },
+      {
+        "fold": 2,
+        "train_n": 13400,
+        "test_n": 3655,
+        "accuracy": 0.4002735978112175,
+        "macro_f1": 0.3763946699322685
+      },
+      {
+        "fold": 3,
+        "train_n": 17055,
+        "test_n": 3655,
+        "accuracy": 0.3729138166894665,
+        "macro_f1": 0.29564214043529735
+      }
+    ]
+  },
+  "resnet18": {
+    "checkpoint": {
+      "best_epoch": 2,
+      "best_val_loss": 1.058999678339277,
+      "best_val_accuracy": 0.42942857142857144,
+      "best_val_macro_f1": 0.40020986787446516,
+      "interval": "1h",
+      "model_config": {
+        "arch": "resnet18",
+        "num_classes": 3,
+        "dropout": 0.3,
+        "pretrained": true,
+        "freeze_early": true
+      }
+    },
+    "test_metrics": {
+      "accuracy": 0.35808865860679334,
+      "balanced_accuracy": 0.352722246695595,
+      "macro_precision": 0.34885391992765397,
+      "macro_recall": 0.352722246695595,
+      "macro_f1": 0.3280178398338565,
+      "directional_accuracy_up_down": 0.5045317220543807,
+      "directional_signal_count": 2359,
+      "top25_confidence_accuracy": 0.38550057537399307,
+      "confusion_matrix": [
+        [
+          699,
+          353,
+          172
+        ],
+        [
+          584,
+          409,
+          120
+        ],
+        [
+          648,
+          353,
+          136
+        ]
+      ],
+      "per_class": {
+        "DOWN": {
+          "precision": 0.36198860693940965,
+          "recall": 0.571078431372549,
+          "f1_score": 0.44310618066561014,
+          "support": 1224
+        },
+        "NEUTRAL": {
+          "precision": 0.3668161434977579,
+          "recall": 0.3674752920035939,
+          "f1_score": 0.36714542190305205,
+          "support": 1113
+        },
+        "UP": {
+          "precision": 0.3177570093457944,
+          "recall": 0.11961301671064203,
+          "f1_score": 0.17380191693290734,
+          "support": 1137
+        }
+      },
+      "per_stock": {
+        "AXISBANK": {
+          "samples": 348,
+          "accuracy": 0.367816091954023,
+          "balanced_accuracy": 0.35881222060083845,
+          "macro_f1": 0.3076991248476792
+        },
+        "BHARTIARTL": {
+          "samples": 346,
+          "accuracy": 0.3236994219653179,
+          "balanced_accuracy": 0.3263642881241566,
+          "macro_f1": 0.3162739547790737
+        },
+        "HDFCBANK": {
+          "samples": 350,
+          "accuracy": 0.3742857142857143,
+          "balanced_accuracy": 0.36446076047845954,
+          "macro_f1": 0.3287071316483081
+        },
+        "ICICIBANK": {
+          "samples": 344,
+          "accuracy": 0.3633720930232558,
+          "balanced_accuracy": 0.35977011494252875,
+          "macro_f1": 0.3314841537063759
+        },
+        "INFY": {
+          "samples": 347,
+          "accuracy": 0.37175792507204614,
+          "balanced_accuracy": 0.36154271703274654,
+          "macro_f1": 0.3321281970781072
+        },
+        "ITC": {
+          "samples": 350,
+          "accuracy": 0.3485714285714286,
+          "balanced_accuracy": 0.33739316239316236,
+          "macro_f1": 0.31687996346466424
+        },
+        "LT": {
+          "samples": 346,
+          "accuracy": 0.34104046242774566,
+          "balanced_accuracy": 0.350585277214334,
+          "macro_f1": 0.3037132801838684
+        },
+        "RELIANCE": {
+          "samples": 349,
+          "accuracy": 0.35816618911174786,
+          "balanced_accuracy": 0.34518277676172415,
+          "macro_f1": 0.3360970248971864
+        },
+        "SBIN": {
+          "samples": 349,
+          "accuracy": 0.3553008595988539,
+          "balanced_accuracy": 0.35289328260761677,
+          "macro_f1": 0.3352589123080926
+        },
+        "TCS": {
+          "samples": 345,
+          "accuracy": 0.37681159420289856,
+          "balanced_accuracy": 0.35907704298379456,
+          "macro_f1": 0.33583596190212095
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.3620    0.5711    0.4431      1224\n     NEUTRAL     0.3668    0.3675    0.3671      1113\n          UP     0.3178    0.1196    0.1738      1137\n\n    accuracy                         0.3581      3474\n   macro avg     0.3489    0.3527    0.3280      3474\nweighted avg     0.3491    0.3581    0.3306      3474\n"
+    }
+  },
+  "vit_tiny": {
+    "checkpoint": {
+      "best_epoch": 2,
+      "best_val_loss": 1.0630353751863753,
+      "best_val_accuracy": 0.4002857142857143,
+      "best_val_macro_f1": 0.3993004252021802,
+      "interval": "1h",
+      "model_config": {
+        "arch": "vit_tiny",
+        "num_classes": 3,
+        "dropout": 0.3,
+        "pretrained": true,
+        "freeze_early": true
+      }
+    },
+    "test_metrics": {
+      "accuracy": 0.33506044905008636,
+      "balanced_accuracy": 0.3314833857407486,
+      "macro_precision": 0.3360710788848504,
+      "macro_recall": 0.3314833857407486,
+      "macro_f1": 0.3272360473243027,
+      "directional_accuracy_up_down": 0.48222811671087534,
+      "directional_signal_count": 2743,
+      "top25_confidence_accuracy": 0.37284234752589185,
+      "confusion_matrix": [
+        [
+          546,
+          236,
+          442
+        ],
+        [
+          528,
+          255,
+          330
+        ],
+        [
+          534,
+          240,
+          363
+        ]
+      ],
+      "per_class": {
+        "DOWN": {
+          "precision": 0.33955223880597013,
+          "recall": 0.44607843137254904,
+          "f1_score": 0.3855932203389831,
+          "support": 1224
+        },
+        "NEUTRAL": {
+          "precision": 0.3488372093023256,
+          "recall": 0.22911051212938005,
+          "f1_score": 0.2765726681127983,
+          "support": 1113
+        },
+        "UP": {
+          "precision": 0.3198237885462555,
+          "recall": 0.31926121372031663,
+          "f1_score": 0.31954225352112675,
+          "support": 1137
+        }
+      },
+      "per_stock": {
+        "AXISBANK": {
+          "samples": 348,
+          "accuracy": 0.3333333333333333,
+          "balanced_accuracy": 0.33175248419150855,
+          "macro_f1": 0.3283633012455762
+        },
+        "BHARTIARTL": {
+          "samples": 346,
+          "accuracy": 0.3063583815028902,
+          "balanced_accuracy": 0.3003683085919928,
+          "macro_f1": 0.2938901098901099
+        },
+        "HDFCBANK": {
+          "samples": 350,
+          "accuracy": 0.38,
+          "balanced_accuracy": 0.3690589219816048,
+          "macro_f1": 0.367724481249287
+        },
+        "ICICIBANK": {
+          "samples": 344,
+          "accuracy": 0.3953488372093023,
+          "balanced_accuracy": 0.39138995317156233,
+          "macro_f1": 0.3873971253084272
+        },
+        "INFY": {
+          "samples": 347,
+          "accuracy": 0.34293948126801155,
+          "balanced_accuracy": 0.341451325258612,
+          "macro_f1": 0.3393022160160241
+        },
+        "ITC": {
+          "samples": 350,
+          "accuracy": 0.29714285714285715,
+          "balanced_accuracy": 0.2900793650793651,
+          "macro_f1": 0.2845509448665498
+        },
+        "LT": {
+          "samples": 346,
+          "accuracy": 0.32947976878612717,
+          "balanced_accuracy": 0.3217739322740591,
+          "macro_f1": 0.3121075931256207
+        },
+        "RELIANCE": {
+          "samples": 349,
+          "accuracy": 0.32951289398280803,
+          "balanced_accuracy": 0.3215290478448373,
+          "macro_f1": 0.3179789455973041
+        },
+        "SBIN": {
+          "samples": 349,
+          "accuracy": 0.3209169054441261,
+          "balanced_accuracy": 0.3146560354874649,
+          "macro_f1": 0.3122813450336714
+        },
+        "TCS": {
+          "samples": 345,
+          "accuracy": 0.3159420289855073,
+          "balanced_accuracy": 0.3159131475478117,
+          "macro_f1": 0.3074696299356734
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.3396    0.4461    0.3856      1224\n     NEUTRAL     0.3488    0.2291    0.2766      1113\n          UP     0.3198    0.3193    0.3195      1137\n\n    accuracy                         0.3351      3474\n   macro avg     0.3361    0.3315    0.3272      3474\nweighted avg     0.3361    0.3351    0.3290      3474\n"
     }
   },
   "vit": {
     "checkpoint": {
-      "best_epoch": 15,
-      "best_val_loss": 1.097982555715293,
-      "best_val_accuracy": 0.3329140461215933,
+      "best_epoch": 3,
+      "best_val_loss": 1.1009307899475098,
+      "best_val_accuracy": 0.36314285714285716,
+      "best_val_macro_f1": 0.17760078250541467,
+      "interval": "1h",
       "model_config": {
         "image_size": 224,
         "in_channels": 3,
@@ -112,26 +541,29 @@
       }
     },
     "test_metrics": {
-      "accuracy": 0.331945022907122,
+      "accuracy": 0.32037996545768566,
       "balanced_accuracy": 0.3333333333333333,
-      "macro_precision": 0.11064834096904068,
+      "macro_precision": 0.10679332181922856,
       "macro_recall": 0.3333333333333333,
-      "macro_f1": 0.16614550760892224,
+      "macro_f1": 0.16176149989099628,
+      "directional_accuracy_up_down": 0.0,
+      "directional_signal_count": 0,
+      "top25_confidence_accuracy": 0.3659378596087457,
       "confusion_matrix": [
         [
           0,
-          0,
-          851
+          1224,
+          0
         ],
         [
           0,
-          0,
-          753
+          1113,
+          0
         ],
         [
           0,
-          0,
-          797
+          1137,
+          0
         ]
       ],
       "per_class": {
@@ -139,55 +571,93 @@
           "precision": 0.0,
           "recall": 0.0,
           "f1_score": 0.0,
-          "support": 851
+          "support": 1224
         },
         "NEUTRAL": {
+          "precision": 0.32037996545768566,
+          "recall": 1.0,
+          "f1_score": 0.48528449967298887,
+          "support": 1113
+        },
+        "UP": {
           "precision": 0.0,
           "recall": 0.0,
           "f1_score": 0.0,
-          "support": 753
-        },
-        "UP": {
-          "precision": 0.331945022907122,
-          "recall": 1.0,
-          "f1_score": 0.4984365228267667,
-          "support": 797
+          "support": 1137
         }
       },
       "per_stock": {
-        "RELIANCE": {
-          "samples": 600,
-          "accuracy": 0.2966666666666667,
+        "AXISBANK": {
+          "samples": 348,
+          "accuracy": 0.35344827586206895,
           "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.1525278491859469
+          "macro_f1": 0.1740976645435244
         },
-        "TCS": {
-          "samples": 601,
-          "accuracy": 0.32945091514143093,
+        "BHARTIARTL": {
+          "samples": 346,
+          "accuracy": 0.30057803468208094,
           "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.16520650813516896
-        },
-        "INFY": {
-          "samples": 600,
-          "accuracy": 0.3616666666666667,
-          "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.17707058343533252
+          "macro_f1": 0.15407407407407406
         },
         "HDFCBANK": {
-          "samples": 600,
-          "accuracy": 0.34,
+          "samples": 350,
+          "accuracy": 0.29714285714285715,
           "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.1691542288557214
+          "macro_f1": 0.1527165932452276
+        },
+        "ICICIBANK": {
+          "samples": 344,
+          "accuracy": 0.313953488372093,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1592920353982301
+        },
+        "INFY": {
+          "samples": 347,
+          "accuracy": 0.34870317002881845,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.17236467236467237
+        },
+        "ITC": {
+          "samples": 350,
+          "accuracy": 0.30857142857142855,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1572052401746725
+        },
+        "LT": {
+          "samples": 346,
+          "accuracy": 0.2947976878612717,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.15178571428571427
+        },
+        "RELIANCE": {
+          "samples": 349,
+          "accuracy": 0.31805157593123207,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.1608695652173913
+        },
+        "SBIN": {
+          "samples": 349,
+          "accuracy": 0.29512893982808025,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.15191740412979352
+        },
+        "TCS": {
+          "samples": 345,
+          "accuracy": 0.3739130434782609,
+          "balanced_accuracy": 0.3333333333333333,
+          "macro_f1": 0.18143459915611815
         }
       },
-      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.0000    0.0000    0.0000       851\n     NEUTRAL     0.0000    0.0000    0.0000       753\n          UP     0.3319    1.0000    0.4984       797\n\n    accuracy                         0.3319      2401\n   macro avg     0.1106    0.3333    0.1661      2401\nweighted avg     0.1102    0.3319    0.1655      2401\n"
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.0000    0.0000    0.0000      1224\n     NEUTRAL     0.3204    1.0000    0.4853      1113\n          UP     0.0000    0.0000    0.0000      1137\n\n    accuracy                         0.3204      3474\n   macro avg     0.1068    0.3333    0.1618      3474\nweighted avg     0.1026    0.3204    0.1555      3474\n"
     }
   },
   "cnn": {
     "checkpoint": {
-      "best_epoch": 4,
-      "best_val_loss": 1.0980008479184324,
-      "best_val_accuracy": 0.3266247379454927,
+      "best_epoch": 6,
+      "best_val_loss": 1.0680830104010446,
+      "best_val_accuracy": 0.402,
+      "best_val_macro_f1": 0.401815183509554,
+      "interval": "1h",
       "model_config": {
         "image_size": 224,
         "in_channels": 3,
@@ -203,84 +673,125 @@
       }
     },
     "test_metrics": {
-      "accuracy": 0.31361932528113284,
-      "balanced_accuracy": 0.3333333333333333,
-      "macro_precision": 0.10453977509371094,
-      "macro_recall": 0.3333333333333333,
-      "macro_f1": 0.15916296766011415,
+      "accuracy": 0.34916522740356937,
+      "balanced_accuracy": 0.3516470277727925,
+      "macro_precision": 0.36987468116558525,
+      "macro_recall": 0.3516470277727925,
+      "macro_f1": 0.33791358034308744,
+      "directional_accuracy_up_down": 0.49084051724137934,
+      "directional_signal_count": 2667,
+      "top25_confidence_accuracy": 0.3878020713463751,
       "confusion_matrix": [
         [
-          0,
-          851,
-          0
+          282,
+          242,
+          700
         ],
         [
-          0,
-          753,
-          0
+          144,
+          302,
+          667
         ],
         [
-          0,
-          797,
-          0
+          245,
+          263,
+          629
         ]
       ],
       "per_class": {
         "DOWN": {
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1_score": 0.0,
-          "support": 851
+          "precision": 0.4202682563338301,
+          "recall": 0.23039215686274508,
+          "f1_score": 0.29762532981530343,
+          "support": 1224
         },
         "NEUTRAL": {
-          "precision": 0.31361932528113284,
-          "recall": 1.0,
-          "f1_score": 0.4774889029803424,
-          "support": 753
+          "precision": 0.3742255266418835,
+          "recall": 0.27133872416891286,
+          "f1_score": 0.3145833333333333,
+          "support": 1113
         },
         "UP": {
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1_score": 0.0,
-          "support": 797
+          "precision": 0.3151302605210421,
+          "recall": 0.5532102022867195,
+          "f1_score": 0.4015320778806256,
+          "support": 1137
         }
       },
       "per_stock": {
-        "RELIANCE": {
-          "samples": 600,
-          "accuracy": 0.31,
-          "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.15776081424936386
+        "AXISBANK": {
+          "samples": 348,
+          "accuracy": 0.3505747126436782,
+          "balanced_accuracy": 0.35569105691056907,
+          "macro_f1": 0.34464956195244056
         },
-        "TCS": {
-          "samples": 601,
-          "accuracy": 0.30782029950083195,
-          "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.15691263782866835
-        },
-        "INFY": {
-          "samples": 600,
-          "accuracy": 0.32,
-          "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.16161616161616163
+        "BHARTIARTL": {
+          "samples": 346,
+          "accuracy": 0.3208092485549133,
+          "balanced_accuracy": 0.3086411943319838,
+          "macro_f1": 0.29227642276422766
         },
         "HDFCBANK": {
-          "samples": 600,
-          "accuracy": 0.31666666666666665,
-          "balanced_accuracy": 0.3333333333333333,
-          "macro_f1": 0.16033755274261605
+          "samples": 350,
+          "accuracy": 0.38285714285714284,
+          "balanced_accuracy": 0.39090728011314874,
+          "macro_f1": 0.3729844055485914
+        },
+        "ICICIBANK": {
+          "samples": 344,
+          "accuracy": 0.3691860465116279,
+          "balanced_accuracy": 0.36928480204342273,
+          "macro_f1": 0.35697424268852845
+        },
+        "INFY": {
+          "samples": 347,
+          "accuracy": 0.345821325648415,
+          "balanced_accuracy": 0.3519308086252961,
+          "macro_f1": 0.3433592894893205
+        },
+        "ITC": {
+          "samples": 350,
+          "accuracy": 0.34,
+          "balanced_accuracy": 0.34291140957807625,
+          "macro_f1": 0.33115203947612387
+        },
+        "LT": {
+          "samples": 346,
+          "accuracy": 0.33815028901734107,
+          "balanced_accuracy": 0.3278732110660356,
+          "macro_f1": 0.3156071005400211
+        },
+        "RELIANCE": {
+          "samples": 349,
+          "accuracy": 0.3495702005730659,
+          "balanced_accuracy": 0.36110998216261375,
+          "macro_f1": 0.3389651416122004
+        },
+        "SBIN": {
+          "samples": 349,
+          "accuracy": 0.332378223495702,
+          "balanced_accuracy": 0.32729810257753045,
+          "macro_f1": 0.3152143446792989
+        },
+        "TCS": {
+          "samples": 345,
+          "accuracy": 0.36231884057971014,
+          "balanced_accuracy": 0.37623802641540127,
+          "macro_f1": 0.35907988734075696
         }
       },
-      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.0000    0.0000    0.0000       851\n     NEUTRAL     0.3136    1.0000    0.4775       753\n          UP     0.0000    0.0000    0.0000       797\n\n    accuracy                         0.3136      2401\n   macro avg     0.1045    0.3333    0.1592      2401\nweighted avg     0.0984    0.3136    0.1497      2401\n"
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        DOWN     0.4203    0.2304    0.2976      1224\n     NEUTRAL     0.3742    0.2713    0.3146      1113\n          UP     0.3151    0.5532    0.4015      1137\n\n    accuracy                         0.3492      3474\n   macro avg     0.3699    0.3516    0.3379      3474\nweighted avg     0.3711    0.3492    0.3371      3474\n"
     }
   },
   "artifacts": {
-    "vit_confusion_matrix": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/confusion_matrices/vit_confusion_matrix.png",
-    "cnn_confusion_matrix": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/confusion_matrices/cnn_confusion_matrix.png",
-    "loss_curves": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/training_history/loss_curves.png",
-    "accuracy_curves": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/training_history/accuracy_curves.png",
-    "model_comparison": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/model_comparison.png",
-    "sample_predictions_csv": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/sample_predictions.csv",
-    "sample_predictions_grid": "/Users/adityasharma/Desktop/Stock-Candlestick-Prediction/results/sample_predictions_grid.png"
+    "resnet18_confusion_matrix": "results/confusion_matrices/resnet18_confusion_matrix.png",
+    "vit_tiny_confusion_matrix": "results/confusion_matrices/vit_tiny_confusion_matrix.png",
+    "vit_confusion_matrix": "results/confusion_matrices/vit_confusion_matrix.png",
+    "cnn_confusion_matrix": "results/confusion_matrices/cnn_confusion_matrix.png",
+    "loss_curves": "results/training_history/loss_curves.png",
+    "accuracy_curves": "results/training_history/accuracy_curves.png",
+    "model_comparison": "results/model_comparison.png",
+    "sample_predictions_csv": "results/sample_predictions.csv",
+    "sample_predictions_grid": "results/sample_predictions_grid.png"
   }
 }

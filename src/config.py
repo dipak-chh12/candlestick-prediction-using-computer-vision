@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from datetime import time
 from pathlib import Path
 
 import numpy as np
@@ -17,10 +18,12 @@ import torch
 # Project directory layout
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
+RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
 IMAGES_DIR = PROCESSED_DATA_DIR / "images"
 LABELS_CSV_PATH = PROCESSED_DATA_DIR / "labels.csv"
 DATASET_INDEX_PATH = PROCESSED_DATA_DIR / "dataset_index.csv"
+PREDICTIONS_DB_PATH = DATA_DIR / "predictions.db"
 MODELS_DIR = PROJECT_ROOT / "models"
 RESULTS_DIR = PROJECT_ROOT / "results"
 TRAINING_HISTORY_DIR = RESULTS_DIR / "training_history"
@@ -33,8 +36,43 @@ MODEL_COMPARISON_PATH = RESULTS_DIR / "model_comparison.png"
 SAMPLE_PREDICTIONS_CSV_PATH = RESULTS_DIR / "sample_predictions.csv"
 SAMPLE_PREDICTIONS_GRID_PATH = RESULTS_DIR / "sample_predictions_grid.png"
 
+# Market & timeframe settings (NSE India)
+TIMEZONE: str = "Asia/Kolkata"
+SESSION_START: time = time(9, 15, 0)
+SESSION_END: time = time(15, 25, 0)
+SESSION_CLOSE: time = time(15, 30, 0)
+
+DEFAULT_INTERVAL: str = "5m"
+INTERVAL_MINUTES: dict[str, int] = {
+    "5m": 5,
+    "15m": 15,
+    "1h": 60,
+    "1d": 1440,
+}
+INTERVAL_MAX_PERIOD: dict[str, str] = {
+    "5m": "60d",
+    "15m": "60d",
+    "1h": "730d",
+    "1d": "5y",
+}
+
 # Dataset & image geometry
-STOCKS: tuple[str, ...] = ("RELIANCE", "TCS", "INFY", "HDFCBANK")
+STOCK_TICKERS: dict[str, str] = {
+    "RELIANCE": "RELIANCE.NS",
+    "TCS": "TCS.NS",
+    "INFY": "INFY.NS",
+    "HDFCBANK": "HDFCBANK.NS",
+}
+NIFTY50_TICKERS: dict[str, str] = {
+    **STOCK_TICKERS,
+    "ICICIBANK": "ICICIBANK.NS",
+    "SBIN": "SBIN.NS",
+    "BHARTIARTL": "BHARTIARTL.NS",
+    "ITC": "ITC.NS",
+    "LT": "LT.NS",
+    "AXISBANK": "AXISBANK.NS",
+}
+STOCKS: tuple[str, ...] = tuple(STOCK_TICKERS.keys())
 IMAGE_SIZE: int = 224
 IN_CHANNELS: int = 3
 WINDOW_SIZE: int = 60
@@ -109,17 +147,21 @@ DEFAULT_VIT_CONFIG = ViTConfig()
 DEFAULT_CNN_CONFIG = CNNConfig()
 
 
-def get_device(prefer_mps: bool = True) -> torch.device:
-    """Select Apple Silicon MPS when available, otherwise fall back to CPU."""
+def get_device(prefer_mps: bool = True, prefer_cuda: bool = True) -> torch.device:
+    """Select CUDA GPU or Apple Silicon MPS when available, otherwise CPU."""
+    if prefer_cuda and torch.cuda.is_available():
+        return torch.device("cuda")
     if prefer_mps and torch.backends.mps.is_available():
         return torch.device("mps")
     return torch.device("cpu")
 
 
 def set_seed(seed: int = RANDOM_SEED) -> None:
-    """Set random seeds across Python, NumPy, and PyTorch for reproducibility."""
+    """Set random seeds across Python, NumPy, and PyTorch (CPU/CUDA/MPS)."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
     if torch.backends.mps.is_available():
         torch.mps.manual_seed(seed)

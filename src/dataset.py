@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional, Sequence
 
+import cv2
 import numpy as np
 import pandas as pd
 import torch
@@ -43,6 +44,7 @@ def preprocess_rgb_array(
     if rgb_array.ndim != 3 or rgb_array.shape[2] != 3:
         raise ValueError(f"Expected HxWx3 RGB array, got shape {rgb_array.shape}.")
 
+    is_uint8 = rgb_array.dtype == np.uint8
     if rgb_array.shape[0] != image_size or rgb_array.shape[1] != image_size:
         pil_img = Image.fromarray(rgb_array.astype(np.uint8), mode="RGB")
         pil_img = pil_img.resize((image_size, image_size), Image.Resampling.BILINEAR)
@@ -51,7 +53,7 @@ def preprocess_rgb_array(
         rgb_array = rgb_array.astype(np.float32)
 
     # Scale [0, 255] -> [0.0, 1.0], then normalize channel-wise.
-    if rgb_array.max() > 1.0 or rgb_array.dtype == np.uint8:
+    if is_uint8 or rgb_array.max() > 1.0:
         rgb_array = rgb_array / 255.0
 
     mean_arr = np.asarray(mean, dtype=np.float32).reshape(1, 1, 3)
@@ -69,12 +71,19 @@ def load_and_preprocess_image(
     mean: tuple[float, float, float] = IMAGE_MEAN,
     std: tuple[float, float, float] = IMAGE_STD,
 ) -> torch.Tensor:
-    """Load an image via Pillow, convert to RGB, resize only if needed, normalize."""
-    with Image.open(image_path) as img:
-        rgb_img = img.convert("RGB")
-        if rgb_img.size != (image_size, image_size):
-            rgb_img = rgb_img.resize((image_size, image_size), Image.Resampling.BILINEAR)
-        arr = np.asarray(rgb_img, dtype=np.float32) / 255.0
+    """Load an RGB image quickly via OpenCV (PIL fallback), resize if needed, normalize."""
+    bgr = cv2.imread(str(image_path), cv2.IMREAD_COLOR)
+    if bgr is not None:
+        arr = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+        if arr.shape[0] != image_size or arr.shape[1] != image_size:
+            arr = cv2.resize(arr, (image_size, image_size), interpolation=cv2.INTER_LINEAR)
+        arr = arr.astype(np.float32) / 255.0
+    else:
+        with Image.open(image_path) as img:
+            rgb_img = img.convert("RGB")
+            if rgb_img.size != (image_size, image_size):
+                rgb_img = rgb_img.resize((image_size, image_size), Image.Resampling.BILINEAR)
+            arr = np.asarray(rgb_img, dtype=np.float32) / 255.0
 
     mean_arr = np.asarray(mean, dtype=np.float32).reshape(1, 1, 3)
     std_arr = np.asarray(std, dtype=np.float32).reshape(1, 1, 3)
@@ -188,6 +197,7 @@ def load_dataset_index(
     stocks: Optional[Sequence[str]] = None,
 ) -> pd.DataFrame:
     """Load dataset metadata and verify chronological split integrity."""
+    index_path = Path(index_path)
     if not index_path.exists():
         raise FileNotFoundError(f"Dataset index not found: {index_path}")
 
@@ -207,6 +217,8 @@ def create_dataloaders(
     include_test: bool = False,
     return_metadata: bool = True,
     seed: int = RANDOM_SEED,
+    mean: tuple[float, float, float] = IMAGE_MEAN,
+    std: tuple[float, float, float] = IMAGE_STD,
 ) -> dict[str, DataLoader]:
     """Create chronological train, val (and optionally isolated test) DataLoaders.
 
@@ -238,6 +250,8 @@ def create_dataloaders(
         split_df = df[df["split"] == split_name].reset_index(drop=True)
         dataset = CandlestickDataset(
             index_df=split_df,
+            mean=mean,
+            std=std,
             return_metadata=return_metadata,
         )
         is_train = split_name == TRAIN_SPLIT

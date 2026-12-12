@@ -1,0 +1,27 @@
+# Python byte-compiled & cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments & secrets
+.venv/
+venv/
+.env
+
+# OS & IDE files
+.DS_Store
+.vscode/
+.idea/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Runtime SQLite logs & generated image caches (reproducible via pipeline)
+data/predictions.db
+data/processed/images/
+data/processed/*/images/
+
+# Frontend build artifacts & dependencies
+frontend/node_modules/
+frontend/dist/

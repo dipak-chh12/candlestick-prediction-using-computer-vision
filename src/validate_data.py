@@ -1,27 +1,26 @@
-"""Phase 1: Dataset Validation Script for Raw 5-Minute OHLCV CSV Files.
+"""Phase 1: Dataset Validation Script for Raw OHLCV CSV Files.
 
-Verifies that all four expected NSE stock CSV files exist in `data/raw/`,
-are readable, have valid OHLCV schemas, contain no missing or duplicate
-timestamps, are chronologically ordered, and satisfy basic OHLCV invariants.
+Verifies that raw NSE stock CSV files exist under `data/raw/`, are readable,
+have valid OHLCV schemas, contain no missing or duplicate timestamps, are
+chronologically ordered, and satisfy basic OHLCV invariants.
 """
 
 from __future__ import annotations
 
+import argparse
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
+from src.config import DEFAULT_INTERVAL, INTERVAL_MINUTES, NIFTY50_TICKERS, RAW_DATA_DIR, STOCKS
 
-EXPECTED_FILES = [
-    "RELIANCE.csv",
-    "TCS.csv",
-    "INFY.csv",
-    "HDFCBANK.csv",
-]
-
+EXPECTED_FILES = [f"{stock}.csv" for stock in STOCKS]
 REQUIRED_COLUMNS = ["Timestamp", "Open", "High", "Low", "Close", "Volume"]
 NUMERIC_COLUMNS = ["Open", "High", "Low", "Close", "Volume"]
 
@@ -78,8 +77,7 @@ def validate_csv(file_path: Path) -> ValidationResult:
             f"Unexpected column layout {list(df.columns)}; expected {REQUIRED_COLUMNS}."
         )
 
-    # Validate Timestamp parsing, ordering, and uniqueness.
-    parsed_ts = pd.to_datetime(df["Timestamp"], errors="coerce")
+    parsed_ts = pd.to_datetime(df["Timestamp"], errors="coerce", utc=True)
     invalid_ts_count = int(parsed_ts.isna().sum())
     if invalid_ts_count > 0:
         result.errors.append(f"Found {invalid_ts_count} unparseable Timestamp values.")
@@ -92,11 +90,11 @@ def validate_csv(file_path: Path) -> ValidationResult:
         if dup_count > 0:
             result.errors.append(f"Found {dup_count} duplicate timestamps.")
 
-        result.earliest_timestamp = str(parsed_ts.iloc[0])
-        result.latest_timestamp = str(parsed_ts.iloc[-1])
-        result.trading_days = int(parsed_ts.dt.date.nunique())
+        local_ts = parsed_ts.dt.tz_convert("Asia/Kolkata")
+        result.earliest_timestamp = str(local_ts.iloc[0])
+        result.latest_timestamp = str(local_ts.iloc[-1])
+        result.trading_days = int(local_ts.dt.date.nunique())
 
-    # Validate numeric OHLCV columns and missing values.
     numeric_df = pd.DataFrame(index=df.index)
     for col in NUMERIC_COLUMNS:
         numeric_df[col] = pd.to_numeric(df[col], errors="coerce")
@@ -153,9 +151,35 @@ def print_validation_report(results: list[ValidationResult]) -> None:
     print("=" * 72 + "\n")
 
 
+def parse_args() -> argparse.Namespace:
+    """Parse CLI options for raw dataset validation."""
+    parser = argparse.ArgumentParser(description="Validate raw NSE OHLCV CSV files.")
+    parser.add_argument(
+        "--interval",
+        choices=tuple(INTERVAL_MINUTES.keys()),
+        default=DEFAULT_INTERVAL,
+        help="Interval folder to validate (default: 5m -> data/raw/).",
+    )
+    parser.add_argument(
+        "--stocks",
+        nargs="+",
+        default=None,
+        help="Stock symbols to validate (default: 4 core stocks).",
+    )
+    parser.add_argument(
+        "--all-nifty10",
+        action="store_true",
+        help="Validate all 10 configured NIFTY 50 stocks.",
+    )
+    return parser.parse_args()
+
+
 def main() -> int:
-    """Validate all four expected raw stock CSV datasets."""
-    results = [validate_csv(RAW_DATA_DIR / filename) for filename in EXPECTED_FILES]
+    """Validate all expected raw stock CSV datasets."""
+    args = parse_args()
+    base_dir = RAW_DATA_DIR if args.interval == DEFAULT_INTERVAL else RAW_DATA_DIR / args.interval
+    selected = tuple(NIFTY50_TICKERS.keys()) if args.all_nifty10 else (args.stocks or STOCKS)
+    results = [validate_csv(base_dir / f"{stock.upper()}.csv") for stock in selected]
     print_validation_report(results)
     return 0 if all(r.passed for r in results) else 1
 

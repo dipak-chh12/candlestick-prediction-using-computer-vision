@@ -1,33 +1,41 @@
 """Phase 2.6: Validation Script for Processed Datasets, Images, and Labels.
 
 Verifies:
-- All four processed OHLCV + indicator datasets exist and are valid.
+- Processed OHLCV + indicator datasets exist and are valid.
 - `labels.csv` and `dataset_index.csv` exist and align 1:1 with PNG files on disk.
 - Every image is readable and has exact dimensions (224, 224, 3).
 - Target classes are strictly in {UP, DOWN, NEUTRAL} with consistent integer labels.
 - Strict temporal / split leakage prevention:
   * window_start < window_end < target_timestamp (target candle excluded).
   * No candle or timestamp overlap across train / val / test splits.
-- Prints per-stock and overall class distributions and validation results.
 """
 
 from __future__ import annotations
 
+import argparse
+import sys
 from pathlib import Path
+
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
 
 import cv2
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-PROCESSED_DATA_DIR = PROJECT_ROOT / "data" / "processed"
-IMAGES_ROOT_DIR = PROCESSED_DATA_DIR / "images"
-LABELS_CSV_PATH = PROCESSED_DATA_DIR / "labels.csv"
-DATASET_INDEX_CSV_PATH = PROCESSED_DATA_DIR / "dataset_index.csv"
+from src.config import (
+    CLASS_TO_ID,
+    DEFAULT_INTERVAL,
+    IMAGE_SIZE,
+    INTERVAL_MINUTES,
+    NIFTY50_TICKERS,
+    PROCESSED_DATA_DIR,
+    PROJECT_ROOT,
+    STOCKS,
+)
 
-STOCKS = ("RELIANCE", "TCS", "INFY", "HDFCBANK")
 VALID_CLASSES = {"UP", "DOWN", "NEUTRAL"}
-CLASS_TO_ID = {"DOWN": 0, "NEUTRAL": 1, "UP": 2}
-EXPECTED_SHAPE = (224, 224, 3)
+EXPECTED_SHAPE = (IMAGE_SIZE, IMAGE_SIZE, 3)
 
 REQUIRED_PROCESSED_COLS = [
     "Timestamp",
@@ -57,11 +65,13 @@ REQUIRED_LABEL_COLS = [
 ]
 
 
-def _validate_processed_csvs() -> list[str]:
-    """Verify all four cleaned stock CSV files and their chronological order."""
+def _validate_processed_csvs(
+    processed_dir: Path, stocks: tuple[str, ...]
+) -> list[str]:
+    """Verify cleaned stock CSV files and their chronological order."""
     errors: list[str] = []
-    for stock in STOCKS:
-        csv_path = PROCESSED_DATA_DIR / f"{stock}.csv"
+    for stock in stocks:
+        csv_path = processed_dir / f"{stock}.csv"
         if not csv_path.exists():
             errors.append(f"Missing processed dataset: {csv_path}")
             continue
@@ -72,7 +82,7 @@ def _validate_processed_csvs() -> list[str]:
             errors.append(f"{stock}.csv missing columns: {missing_cols}")
             continue
 
-        ts = pd.to_datetime(df["Timestamp"], errors="coerce")
+        ts = pd.to_datetime(df["Timestamp"], errors="coerce", utc=True)
         if ts.isna().any():
             errors.append(f"{stock}.csv contains invalid timestamps.")
         elif not ts.is_monotonic_increasing or not ts.is_unique:
@@ -81,7 +91,6 @@ def _validate_processed_csvs() -> list[str]:
         if (df["High"] < df["Low"]).any() or (df[["Open", "High", "Low", "Close"]] <= 0).any().any():
             errors.append(f"{stock}.csv failed OHLC sanity checks.")
 
-        # Verify split ordering: max(train) < min(val) <= max(val) < min(test).
         train_ts = ts[df["Split"] == "train"]
         val_ts = ts[df["Split"] == "val"]
         test_ts = ts[df["Split"] == "test"]
@@ -93,19 +102,24 @@ def _validate_processed_csvs() -> list[str]:
     return errors
 
 
-def _validate_metadata_and_images() -> tuple[list[str], pd.DataFrame | None]:
+def _validate_metadata_and_images(
+    processed_dir: Path, stocks: tuple[str, ...]
+) -> tuple[list[str], pd.DataFrame | None]:
     """Verify labels.csv, dataset_index.csv, 224x224 images, and zero leakage."""
     errors: list[str] = []
+    labels_path = processed_dir / "labels.csv"
+    index_path = processed_dir / "dataset_index.csv"
+    images_root = processed_dir / "images"
 
-    if not LABELS_CSV_PATH.exists():
-        errors.append(f"Missing labels file: {LABELS_CSV_PATH}")
-    if not DATASET_INDEX_CSV_PATH.exists():
-        errors.append(f"Missing dataset index file: {DATASET_INDEX_CSV_PATH}")
+    if not labels_path.exists():
+        errors.append(f"Missing labels file: {labels_path}")
+    if not index_path.exists():
+        errors.append(f"Missing dataset index file: {index_path}")
     if errors:
         return errors, None
 
-    labels_df = pd.read_csv(LABELS_CSV_PATH)
-    index_df = pd.read_csv(DATASET_INDEX_CSV_PATH)
+    labels_df = pd.read_csv(labels_path)
+    index_df = pd.read_csv(index_path)
 
     missing_label_cols = [c for c in REQUIRED_LABEL_COLS if c not in labels_df.columns]
     if missing_label_cols:
@@ -120,7 +134,6 @@ def _validate_metadata_and_images() -> tuple[list[str], pd.DataFrame | None]:
     if labels_df["image_path"].duplicated().any():
         errors.append("Duplicate image_path entries found in labels.csv.")
 
-    # Check allowed class values and numeric mapping.
     observed_classes = set(labels_df["target_class"].dropna().unique())
     if not observed_classes.issubset(VALID_CLASSES):
         errors.append(f"Invalid target classes found: {observed_classes - VALID_CLASSES}")
@@ -129,24 +142,22 @@ def _validate_metadata_and_images() -> tuple[list[str], pd.DataFrame | None]:
     if (labels_df["label"] != expected_numeric).any():
         errors.append("Mismatch between target_class and numerical label column.")
 
-    # Check strict temporal isolation (no target candle inside input window).
-    w_start = pd.to_datetime(index_df["window_start_timestamp"])
-    w_end = pd.to_datetime(index_df["window_end_timestamp"])
-    t_ts = pd.to_datetime(index_df["target_timestamp"])
+    w_start = pd.to_datetime(index_df["window_start_timestamp"], utc=True)
+    w_end = pd.to_datetime(index_df["window_end_timestamp"], utc=True)
+    t_ts = pd.to_datetime(index_df["target_timestamp"], utc=True)
 
     if not (w_start < w_end).all():
         errors.append("Found window_start_timestamp >= window_end_timestamp.")
     if not (w_end < t_ts).all():
         errors.append("Leakage detected: window_end_timestamp >= target_timestamp.")
 
-    # Check zero overlap across train / val / test windows & targets per stock.
-    for stock in STOCKS:
+    for stock in stocks:
         sub = index_df[index_df["stock"] == stock]
         if sub.empty:
             errors.append(f"No generated samples found for stock {stock}.")
             continue
-        sub_ws = pd.to_datetime(sub["window_start_timestamp"])
-        sub_tt = pd.to_datetime(sub["target_timestamp"])
+        sub_ws = pd.to_datetime(sub["window_start_timestamp"], utc=True)
+        sub_tt = pd.to_datetime(sub["target_timestamp"], utc=True)
 
         tr_mask = sub["split"] == "train"
         va_mask = sub["split"] == "val"
@@ -157,8 +168,6 @@ def _validate_metadata_and_images() -> tuple[list[str], pd.DataFrame | None]:
         if not (sub_tt[va_mask].max() < sub_ws[te_mask].min()):
             errors.append(f"Split leakage in {stock}: val targets overlap test windows.")
 
-    # Verify every metadata entry corresponds to a readable 224x224x3 image
-    # and no orphan PNG files exist on disk.
     expected_paths: set[Path] = set()
     unreadable_count = 0
     bad_shape_count = 0
@@ -179,11 +188,9 @@ def _validate_metadata_and_images() -> tuple[list[str], pd.DataFrame | None]:
     if unreadable_count > 0:
         errors.append(f"Found {unreadable_count} missing or unreadable image files.")
     if bad_shape_count > 0:
-        errors.append(
-            f"Found {bad_shape_count} images whose shape != {EXPECTED_SHAPE}."
-        )
+        errors.append(f"Found {bad_shape_count} images whose shape != {EXPECTED_SHAPE}.")
 
-    disk_pngs = {p.resolve() for p in IMAGES_ROOT_DIR.rglob("*.png")}
+    disk_pngs = {p.resolve() for p in images_root.rglob("*.png")}
     orphan_pngs = disk_pngs - expected_paths
     if orphan_pngs:
         errors.append(f"Found {len(orphan_pngs)} orphan PNG files without metadata.")
@@ -191,14 +198,14 @@ def _validate_metadata_and_images() -> tuple[list[str], pd.DataFrame | None]:
     return errors, index_df
 
 
-def print_report(errors: list[str], index_df: pd.DataFrame | None) -> None:
+def print_report(errors: list[str], index_df: pd.DataFrame | None, stocks: tuple[str, ...]) -> None:
     """Print the validation status and per-stock class distribution summary."""
     print("\n" + "=" * 76)
     print("PHASE 2.6: PROCESSED DATA & CANDLESTICK IMAGE VALIDATION REPORT")
     print("=" * 76)
 
     if index_df is not None and not index_df.empty:
-        for stock in STOCKS:
+        for stock in stocks:
             sub = index_df[index_df["stock"] == stock]
             total = len(sub)
             counts = sub["target_class"].value_counts().to_dict()
@@ -229,16 +236,43 @@ def print_report(errors: list[str], index_df: pd.DataFrame | None) -> None:
         for err in errors:
             print(f"  - {err}")
     else:
-        print("VALIDATION STATUS: PASS (all processed datasets, 224x224 RGB images, labels, and leakage checks passed)")
+        print(
+            "VALIDATION STATUS: PASS (all processed datasets, 224x224 RGB images, "
+            "labels, and leakage checks passed)"
+        )
     print("=" * 76 + "\n")
+
+
+def parse_args() -> argparse.Namespace:
+    """Parse CLI options for processed data validation."""
+    parser = argparse.ArgumentParser(description="Validate processed datasets and PNG images.")
+    parser.add_argument(
+        "--interval",
+        choices=tuple(INTERVAL_MINUTES.keys()),
+        default=DEFAULT_INTERVAL,
+    )
+    parser.add_argument("--stocks", nargs="+", default=None)
+    parser.add_argument("--all-nifty10", action="store_true")
+    return parser.parse_args()
 
 
 def main() -> int:
     """Run all Phase 2 validation checks."""
-    errors = _validate_processed_csvs()
-    meta_errors, index_df = _validate_metadata_and_images()
+    args = parse_args()
+    processed_dir = (
+        PROCESSED_DATA_DIR if args.interval == DEFAULT_INTERVAL else PROCESSED_DATA_DIR / args.interval
+    )
+    if args.all_nifty10:
+        stocks = tuple(NIFTY50_TICKERS.keys())
+    elif args.stocks:
+        stocks = tuple(s.upper().removesuffix(".NS") for s in args.stocks)
+    else:
+        stocks = STOCKS
+
+    errors = _validate_processed_csvs(processed_dir, stocks)
+    meta_errors, index_df = _validate_metadata_and_images(processed_dir, stocks)
     errors.extend(meta_errors)
-    print_report(errors, index_df)
+    print_report(errors, index_df, stocks)
     return 0 if not errors else 1
 
 

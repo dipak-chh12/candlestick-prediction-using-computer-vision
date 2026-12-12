@@ -1,14 +1,16 @@
-"""Phase 3: Custom Lightweight CNN Baseline Model from Scratch.
+"""Phase 3: Custom Lightweight CNN Baseline Model (Spatial-Preserving).
 
 Implements a compact convolutional baseline for 224x224 RGB candlestick
 classification into 3 classes (DOWN=0, NEUTRAL=1, UP=2) using Conv2d,
-BatchNorm2d, ReLU, MaxPool2d, Dropout, and a fully connected classification head.
+BatchNorm2d, ReLU, MaxPool2d, spatial-grid pooling (preserving left-to-right
+time ordering and vertical price/RSI zones), Dropout, and an MLP head.
 """
 
 from __future__ import annotations
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from src.config import CNNConfig, DEFAULT_CNN_CONFIG
 
@@ -32,9 +34,14 @@ class ConvBlock(nn.Module):
 class CandlestickCNN(nn.Module):
     """Lightweight custom CNN baseline trained from random initialization."""
 
-    def __init__(self, config: CNNConfig = DEFAULT_CNN_CONFIG) -> None:
+    def __init__(
+        self,
+        config: CNNConfig = DEFAULT_CNN_CONFIG,
+        pool_grid: tuple[int, int] = (4, 4),
+    ) -> None:
         super().__init__()
         self.config = config
+        self.pool_grid = pool_grid
 
         layers: list[nn.Module] = []
         in_ch = config.in_channels
@@ -43,11 +50,13 @@ class CandlestickCNN(nn.Module):
             in_ch = out_ch
 
         self.features = nn.Sequential(*layers)
-        self.global_pool = nn.AdaptiveAvgPool2d((1, 1))
+        # Preserve 4x4 spatial quadrants (temporal left-to-right & price/RSI top-to-bottom)
+        self.spatial_pool = nn.AdaptiveAvgPool2d(pool_grid)
+        flat_dim = in_ch * pool_grid[0] * pool_grid[1]
         self.classifier = nn.Sequential(
             nn.Flatten(),
             nn.Dropout(p=config.dropout),
-            nn.Linear(in_ch, config.fc_dim),
+            nn.Linear(flat_dim, config.fc_dim),
             nn.ReLU(inplace=True),
             nn.Dropout(p=config.dropout),
             nn.Linear(config.fc_dim, config.num_classes),
@@ -70,7 +79,13 @@ class CandlestickCNN(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x = self.features(x)
-        x = self.global_pool(x)
+        if x.device.type == "mps" and (
+            x.shape[-2] % self.pool_grid[0] != 0 or x.shape[-1] % self.pool_grid[1] != 0
+        ):
+            # PyTorch MPS adaptive pooling requires input dims divisible by output_size
+            x = F.adaptive_avg_pool2d(x.cpu(), self.pool_grid).to(x.device)
+        else:
+            x = self.spatial_pool(x)
         logits = self.classifier(x)
         return logits
 
