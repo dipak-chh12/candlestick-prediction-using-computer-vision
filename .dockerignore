@@ -1,0 +1,26 @@
+.git/
+.gitignore
+.pytest_cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+
+# Large regenerable image caches & runtime DB
+data/predictions.db
+data/processed/images/
+data/processed/*/images/
+data/processed/dataset_index.csv
+data/processed/labels.csv
+data/processed/1h/dataset_index.csv
+data/processed/1h/labels.csv
+
+# Frontend build output & local modules (built cleanly inside Stage 1)
+frontend/node_modules/
+frontend/dist/
+
+# Notebooks & tests not required in runtime container
+notebooks/
+tests/

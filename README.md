@@ -1,3 +1,12 @@
+---
+title: Candlestick Prediction Project
+emoji: 📈
+colorFrom: green
+colorTo: slate
+sdk: docker
+app_port: 7860
+---
+
 # Candlestick Prediction Using Computer Vision
 
 B.Tech CSE (AI/ML) Major Project — predicting short-term NSE stock price direction (`UP`, `NEUTRAL`, `DOWN`) purely from rendered 224×224 candlestick + technical indicator chart images using Transfer Learning (`ResNet18`), a spatial-preserving custom CNN (`CandlestickCNN`), and a custom Vision Transformer (`CandlestickViT`), with live/delayed `yfinance` inference and Market Replay support.

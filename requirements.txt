@@ -14,10 +14,12 @@ pillow>=11.0.0
 scikit-learn>=1.5.0
 xgboost>=2.1.0
 
-# Visualization & Interactive Dashboard
+# Visualization, Backend API & Interactive Dashboard
 matplotlib>=3.9.0
 plotly>=5.24.0
 streamlit>=1.40.0
+fastapi>=0.115.0
+uvicorn>=0.32.0
 
 # Configuration, Utilities & Testing
 python-dotenv>=1.0.0
